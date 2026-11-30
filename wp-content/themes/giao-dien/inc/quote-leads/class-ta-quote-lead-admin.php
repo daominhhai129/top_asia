@@ -25,6 +25,7 @@ class TA_Quote_Lead_Admin {
 		self::$booted = true;
 
 		add_action( 'admin_menu', array( __CLASS__, 'register_menu' ) );
+		add_action( 'wp_dashboard_setup', array( __CLASS__, 'register_dashboard_widget' ) );
 		add_action( 'admin_init', array( __CLASS__, 'handle_admin_actions' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
 		add_action( 'wp_ajax_ta_quote_update_customer', array( __CLASS__, 'ajax_update_customer' ) );
@@ -50,6 +51,89 @@ class TA_Quote_Lead_Admin {
 			'dashicons-phone',
 			26
 		);
+	}
+
+	/**
+	 * Register summary widget on the main WordPress Admin Dashboard.
+	 */
+	public static function register_dashboard_widget(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		wp_add_dashboard_widget(
+			'ta_quote_leads_dashboard_widget',
+			'Khách để lại SĐT & Tải báo giá PDF',
+			array( __CLASS__, 'render_dashboard_widget' )
+		);
+	}
+
+	/**
+	 * Render recent phone leads & quick stats inside the WordPress Admin Dashboard.
+	 */
+	public static function render_dashboard_widget(): void {
+		$stats    = TA_Quote_Lead_Model::get_stats();
+		$statuses = TA_Quote_Lead_Model::get_statuses();
+		$result   = TA_Quote_Lead_Model::get_customers(
+			array(
+				'per_page' => 6,
+				'paged'    => 1,
+				'orderby'  => 'last_seen_at',
+				'order'    => 'DESC',
+			)
+		);
+		$rows     = $result['items'] ?? array();
+		$base_url = admin_url( 'admin.php?page=' . self::PAGE_SLUG );
+		?>
+		<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;">
+			<div style="background:#f6f7f7;padding:8px 10px;border-radius:4px;border-left:3px solid #142B49;">
+				<div style="font-size:11px;color:#646970;">Tổng SĐT</div>
+				<strong style="font-size:18px;color:#142B49;"><?php echo esc_html( number_format_i18n( (int) $stats['total_customers'] ) ); ?></strong>
+			</div>
+			<div style="background:#fef2f2;padding:8px 10px;border-radius:4px;border-left:3px solid #D92F35;">
+				<div style="font-size:11px;color:#991b1b;">Mới chưa xử lý</div>
+				<strong style="font-size:18px;color:#D92F35;"><?php echo esc_html( number_format_i18n( (int) $stats['new_customers'] ) ); ?></strong>
+			</div>
+			<div style="background:#f0fdf4;padding:8px 10px;border-radius:4px;border-left:3px solid #16a34a;">
+				<div style="font-size:11px;color:#166534;">Lượt tải PDF</div>
+				<strong style="font-size:18px;color:#15803d;"><?php echo esc_html( number_format_i18n( (int) $stats['downloaded_leads'] ) ); ?></strong>
+			</div>
+		</div>
+
+		<?php if ( empty( $rows ) ) : ?>
+			<p class="description">Chưa có khách hàng nào để lại số điện thoại tải báo giá.</p>
+		<?php else : ?>
+			<table class="widefat striped" style="margin-bottom:12px;">
+				<thead>
+					<tr>
+						<th>Số điện thoại</th>
+						<th>Dòng nhựa</th>
+						<th>Trạng thái</th>
+						<th>Thời gian</th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php foreach ( $rows as $row ) : ?>
+						<?php
+						$st_key   = (string) ( $row['status'] ?? 'new' );
+						$st_label = $statuses[ $st_key ] ?? $st_key;
+						$phone    = (string) ( $row['phone'] ?? '' );
+						?>
+						<tr>
+							<td><a href="tel:<?php echo esc_attr( preg_replace( '/\D+/', '', $phone ) ); ?>"><strong><?php echo esc_html( $phone ); ?></strong></a></td>
+							<td><?php echo esc_html( (string) ( $row['last_product'] ?? '' ) ); ?></td>
+							<td><?php echo esc_html( $st_label ); ?></td>
+							<td><?php echo esc_html( mysql2date( 'd/m H:i', (string) ( $row['last_seen_at'] ?? '' ) ) ); ?></td>
+						</tr>
+					<?php endforeach; ?>
+				</tbody>
+			</table>
+		<?php endif; ?>
+
+		<div style="display:flex;gap:8px;flex-wrap:wrap;">
+			<a class="button button-primary" href="<?php echo esc_url( $base_url ); ?>">Quản lý toàn bộ SĐT</a>
+			<a class="button" href="<?php echo esc_url( add_query_arg( 'tab', 'settings', $base_url ) ); ?>">Cài đặt file PDF từng dòng</a>
+		</div>
+		<?php
 	}
 
 	/**
