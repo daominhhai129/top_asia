@@ -17,3 +17,25 @@
   - **3rd-party plugins, parent theme, and WordPress core** (`wp-content/plugins/*` except explicitly tracked custom plugins, `wp-content/themes/flatsome/`, `wp-admin/`, `wp-includes/`, and root WordPress core files)
 - **Tracked scope**: `.gitignore` ignores everything (`*`) by default and whitelists only custom project files (`.gitignore`, `AGENTS.md`, `wp-content/themes/giao-dien/`, `wp-content/plugins/ocean-contact-buttons/`, `wp-content/novamira-sandbox/`). Do not force-add (`git add -f`) ignored directories or add 3rd-party plugins without explicit user approval.
 - **Pre-push check**: Before running `git push`, inspect `git status` and `git diff --name-status origin/main..HEAD` to confirm only intended custom code changes are included.
+
+## Top Asia Ads Reporting Workflow (`QC/` Folder)
+
+- **Input folder**: `QC/` at the repository root (`d:\Hai\top_asia\QC\`) stores daily pairs of exported advertising reports (`.csv`, `.xlsx`, or `.xls`) for the same date: one for **Google Ads** and one for **Facebook Ads**. (`QC/` remains untracked/ignored by `.gitignore`.)
+- **Output location & format**:
+  - Generate **two separate mobile-optimized PNG images** directly inside `QC/`:
+    - `Top-Asia-Bao-cao-Facebook-YYYY-MM-DD.png`
+    - `Top-Asia-Bao-cao-Google-YYYY-MM-DD.png`
+  - Company name on all reports: **Top Asia**.
+  - Font: **Google Sans** (`C:\Windows\Fonts\GoogleSans-*.ttf`).
+- **Required metrics (plain-language & executive-friendly)**:
+  - Keep metrics easy to understand for leadership who may not know technical ads jargon, while including essential indicators:
+    - **Tổng số tiền đã chi** (Total spent)
+    - **Chi phí / 1 lượt bấm** or **Chi phí / 1 tin nhắn** (Cost per click / Cost per result)
+    - **Số lần xuất hiện** (Impressions; plus Reach / *Số người đã xem* for Facebook)
+    - **Tỉ lệ bấm xem (CTR)** for Google Ads (`Clicks / Impressions`, explained plainly as *~N lượt hiện có 1 lượt bấm*) and **Tỉ lệ khách nhắn tin** / conversion rate for Facebook Ads (never mislabel non-click metrics as CTR)
+    - **Giờ đông khách nhất** & hourly activity chart for Google Ads
+- **Formal reporting tone**:
+  - Never use casual headings such as *"Tóm tắt nhanh cho Ban Lãnh Đạo"*.
+  - Use formal, polite Vietnamese reporting language suited for submitting an official report to leadership (e.g., *"Kính trình Ban Lãnh đạo"*, *"Báo cáo đánh giá hiệu quả"*).
+- **Reusable generator**: Skill and script are stored at `C:\Users\Pro ID\.agents\skills\top-asia-qc-report\SKILL.md` (`scripts\generate_qc_reports.mjs`). Always inspect the generated PNGs visually before reporting completion.
+
