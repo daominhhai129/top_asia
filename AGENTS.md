@@ -38,4 +38,6 @@
   - Never use casual headings such as *"Tóm tắt nhanh cho Ban Lãnh Đạo"*.
   - Use formal, polite Vietnamese reporting language suited for submitting an official report to leadership (e.g., *"Kính trình Ban Lãnh đạo"*, *"Báo cáo đánh giá hiệu quả"*).
 - **Reusable generator**: Skill and script are stored at `C:\Users\Pro ID\.agents\skills\top-asia-qc-report\SKILL.md` (`scripts\generate_qc_reports.mjs`). Always inspect the generated PNGs visually before reporting completion.
+- **Daily 09:00 AM automated scan**: Every day at **09:00 AM (`Asia/Ho_Chi_Minh`)**, scan `d:\Hai\top_asia\QC\` for the latest matching pair of Facebook Ads and Google Ads Excel/CSV files; if a new or updated pair is detected (missing PNGs or source files newer than existing PNGs), automatically generate both report PNGs in `QC/` and notify the user with the file links and key figures.
+
 
